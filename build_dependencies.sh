@@ -8,9 +8,9 @@ cd ${GITHUB_WORKSPACE}
 
 # # ############################# 
 #1. Install Dependencies and packages
-
-apt update
-apt install -y build-essential make pkg-config libglib2.0-dev zlib1g-dev libssl-dev \
+echo "installing packages..."
+sudo apt-get update
+sudo apt-get install -y build-essential make pkg-config libglib2.0-dev zlib1g-dev libssl-dev \
       libcurl4-openssl-dev libatk1.0-dev
 
 #################################
