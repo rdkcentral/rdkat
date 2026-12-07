@@ -17,7 +17,7 @@ jobs:
           echo "Commit: ${{ github.sha }}"
 
   call_coverity_full_scan:
-    uses: rdk-common/build_tools_workflows/.github/workflows/coverity_component_full_scan.yml@develop
+    uses: rdk-e/build_tools_workflows/.github/workflows/coverity_component_full_scan.yml@develop
     with:
       branchName: ${{ github.ref_name }}
       buildCommand: make -f Makefile.atspi2 all && make -f Makefile.atk all
