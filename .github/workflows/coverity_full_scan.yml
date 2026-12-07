@@ -5,10 +5,17 @@ on:
     branches:
       - develop
       - topic/rdkemw-28419
-      
-    paths: ['**/*.c', '**/*.cpp', '**/*.cc', '**/*.cxx', '**/*.h', '**/*.hpp']
 
 jobs:
+  debug_workflow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify workflow trigger
+        run: |
+          echo "Workflow triggered successfully"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+
   call_coverity_full_scan:
     uses: rdk-common/build_tools_workflows/.github/workflows/coverity_component_full_scan.yml@develop
     with:
