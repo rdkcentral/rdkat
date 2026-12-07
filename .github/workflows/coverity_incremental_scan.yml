@@ -2,7 +2,8 @@ name: Coverity Incremental Analysis Scan
 
 on:
   pull_request:
-    branches: [ develop topic/rdkemw-28419]
+    branches:
+      - develop
 
   workflow_dispatch:
     inputs:

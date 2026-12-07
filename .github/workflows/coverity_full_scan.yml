@@ -2,7 +2,10 @@ name: Coverity Full Analysis Scan
 
 on:
   push:
-    branches: [ develop topic/rdkemw-28419]
+    branches:
+      - develop
+      - topic/rdkemw-28419
+      
     paths: ['**/*.c', '**/*.cpp', '**/*.cc', '**/*.cxx', '**/*.h', '**/*.hpp']
 
 jobs:
