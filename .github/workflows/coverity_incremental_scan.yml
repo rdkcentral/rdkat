@@ -30,15 +30,7 @@ jobs:
           pwd
           ls -l
 
-      - name: Compile AT-SPI2
+      - name: native build
         run: |
-          echo "Building AT-SPI2..."
-          make -f Makefile.atspi2 all
+          sh -x build_dependencies.sh
 
-      - name: Compile ATK
-        run: |
-          echo "Building ATK..."
-          make -f Makefile.atk all
-
-      - name: Compilation successful
-        run: echo "Both AT-SPI2 and ATK compiled successfully"

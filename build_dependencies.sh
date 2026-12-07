@@ -1,0 +1,31 @@
+#!/bin/bash
+set -x
+set -e
+##############################
+GITHUB_WORKSPACE="${PWD}"
+ls -la ${GITHUB_WORKSPACE}
+cd ${GITHUB_WORKSPACE}
+
+# # ############################# 
+#1. Install Dependencies and packages
+
+apt update
+apt install -y build-essential make pkg-config libglib2.0-dev zlib1g-dev libssl-dev \
+      libcurl4-openssl-dev libatk1.0-dev
+
+#################################
+#cloning ttsclient
+git clone -b develop git@github.com:rdkcentral/ttsengine.git
+
+echo "Building TTSClient..."
+cd ttsengine
+cmake -S TTSClient -B build/TTSClient \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/install"
+
+cmake --build build/TTSClient --parallel "$(nproc)"
+
+echo "installing TTSClient..."
+cmake --install build/TTSClient
+
+find build/TTSClient -name "libTTSClient.so"
