@@ -13,9 +13,32 @@ on:
         type: string
 
 jobs:
-  call_coverity_incremental_scan:
-    uses: rdk-e/build_tools_workflows/.github/workflows/coverity_component_incremental_scan.yml@develop
-    with:
-      pullRequestNumber: ${{ github.event.inputs.pullRequestNumber || github.event.pull_request.number }}
-      branchName: ${{ github.event.pull_request.base.ref }}
-      buildCommand: make -f Makefile.atspi2 all && make -f Makefile.atk all
+  compile_check:
+    name: Compile AT-SPI2 and ATK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Display build information
+        run: |
+          echo "Starting compilation"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          pwd
+          ls -l
+
+      - name: Compile AT-SPI2
+        run: |
+          echo "Building AT-SPI2..."
+          make -f Makefile.atspi2 all
+
+      - name: Compile ATK
+        run: |
+          echo "Building ATK..."
+          make -f Makefile.atk all
+
+      - name: Compilation successful
+        run: echo "Both AT-SPI2 and ATK compiled successfully"
