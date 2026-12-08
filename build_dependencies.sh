@@ -18,6 +18,7 @@ sudo apt-get install -y build-essential make pkg-config libglib2.0-dev zlib1g-de
 git clone -b develop https://github.com/rdkcentral/ttsengine.git
 
 echo "Building TTSClient..."
+ls -l
 cd ttsengine
 cmake -S TTSClient -B build/TTSClient \
     -DCMAKE_BUILD_TYPE=Debug \
