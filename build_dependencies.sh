@@ -49,6 +49,77 @@ export PATH=/usr/local/bin:$PATH
 # Verify CMake installation
 cmake --version
 echo "CMake path: $(which cmake)"
+
+############################
+# Build trevor-base64
+if [ ! -d "trower-base64" ]; then
+git clone https://github.com/xmidt-org/trower-base64.git
+fi
+cd trower-base64
+meson setup --warnlevel 3 --werror build
+ninja -C build
+ninja -C build install
+cd ..
+###########################################
+# Clone the required repositories
+
+
+git clone --branch  R4_4-RDK https://github.com/rdkcentral/ThunderTools.git
+
+git clone --branch R4_4-RDK https://github.com/rdkcentral/Thunder.git
+
+git clone https://github.com/rdkcentral/entservices-apis.git
+git -C entservices-apis checkout "${INTERFACES_REF}"
+
+
+git clone -b develop https://github.com/rdkcentral/eshelpers.git
+
+git clone -b v1.3.0 https://github.com/rdkcentral/ralf-utils.git
+
+git clone -b develop https://github.com/rdkcentral/libPackage.git
+
+############################
+# Build Thunder-Tools
+echo "======================================================================================"
+echo "building thunderTools"
+cd ThunderTools
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/00010-R4.4-Add-support-for-project-dir.patch
+cd -
+
+
+cmake -G Ninja -S ThunderTools -B build/ThunderTools \
+    -DEXCEPTIONS_ENABLE=ON \
+    -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/install/usr" \
+    -DCMAKE_MODULE_PATH="$GITHUB_WORKSPACE/install/tools/cmake" \
+    -DGENERIC_CMAKE_MODULE_PATH="$GITHUB_WORKSPACE/install/tools/cmake" \
+
+cmake --build build/ThunderTools --target install
+
+
+############################
+# Build Thunder
+echo "======================================================================================"
+echo "building thunder"
+
+cd Thunder
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/Use_Legact_Alt_Based_On_ThunderTools_R4.4.3.patch
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/error_code_R4_4.patch
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/1004-Add-support-for-project-dir.patch
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/RDKEMW-733-Add-ENTOS-IDS.patch
+#patch -p1 < $GITHUB_WORKSPACE/Tests/patches/Jsonrpc_dynamic_error_handling.patch
+cd -
+
+cmake -G Ninja -S Thunder -B build/Thunder \
+    -DMESSAGING=ON \
+    -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/install/usr" \
+    -DCMAKE_MODULE_PATH="$GITHUB_WORKSPACE/install/tools/cmake" \
+    -DGENERIC_CMAKE_MODULE_PATH="$GITHUB_WORKSPACE/install/tools/cmake" \
+    -DBUILD_TYPE=Debug \
+    -DBINDING=127.0.0.1 \
+    -DPORT=55555 \
+    -DEXCEPTIONS_ENABLE=ON \
+
+cmake --build build/Thunder --target install
 #################################
 #cloning ttsclient
 cd ../
