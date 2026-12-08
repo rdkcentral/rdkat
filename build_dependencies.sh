@@ -37,8 +37,8 @@ if [ "$NEED_CMAKE_INSTALL" = true ]; then
     echo "Installing CMake ${CMAKE_VERSION}..."
     wget -q https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/${CMAKE_DIR}.tar.gz
     tar -xzf ${CMAKE_DIR}.tar.gz
-    cp -rf ${CMAKE_DIR}/bin/* /usr/local/bin/
-    cp -rf ${CMAKE_DIR}/share/* /usr/local/share/
+    sudo cp -rf ${CMAKE_DIR}/bin/* /usr/local/bin/
+    sudo cp -rf ${CMAKE_DIR}/share/* /usr/local/share/
     rm -rf ${CMAKE_DIR} ${CMAKE_DIR}.tar.gz
     echo "CMake ${CMAKE_VERSION} installed successfully"
 fi
