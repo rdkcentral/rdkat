@@ -23,13 +23,13 @@ echo "Building TTSClient..."
 
 cd ttsengine
 ls -l
-cmake -S TTSClient -B build/TTSClient \
+cmake -S . -B ../build/TTSClient \
     -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/install"
 
-cmake --build build/TTSClient --parallel "$(nproc)"
+cmake --build ../build/TTSClient --parallel "$(nproc)"
 
 echo "installing TTSClient..."
-cmake --install build/TTSClient
+cmake --install ../build/TTSClient
 
-find build/TTSClient -name "libTTSClient.so"
+find ../build/TTSClient -name "libTTSClient.so"
