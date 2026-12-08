@@ -49,7 +49,7 @@ flowchart LR
 - **TTS state tracking**: Both variants monitor the TTS service enable/disable state. Accessibility event processing is suspended when TTS is disabled and resumed when it is re-enabled, avoiding unnecessary DOM traversals.
 - **Media volume control (ATK variant)**: The ATK bridge provides a caller-supplied callback (`MediaVolumeControlCallback`) that is invoked to reduce media volume to 25% before speaking and restore it to full after speech completes or on error.
 - **Duplicate speech suppression**: The ATK bridge (`RDKAt::HandleEvent`) tracks the last spoken text and the `AtkObject*` pointer it was spoken for, and skips an identical phrase when the same object pointer is passed again. This applies to all ATK-spoken events, including `load-complete` ("is loaded") announcements. In the AT-SPI2 bridge, only `Object:StateChanged` events (`CScreenReader::handleEventObjectStateChanged`) are checked, by comparing the text and the accessible object's D-Bus object path; `Document:LoadComplete` announcements are always spoken.
-- **TTS session management**: The ATK bridge and the AT-SPI2 bridge both create a TTS session upon initialization and destroy it on shutdown. The AT-SPI2 bridge (`CTTSClientThunder`) also handles TTS server reconnection by requesting a new session upon server re-connection.
+- **TTS session management**: The ATK bridge establishes its TTS connection lazily during event processing and creates a session when processing is enabled and the connection is ready. `RDK_AT::EnableProcessing(false)` aborts speech and destroys the session; `RDK_AT::Uninitialize()` only removes the ATK listeners. The AT-SPI2 bridge creates its session during initialization and destroys it during shutdown. After TTS server reconnection, `CTTSClientThunder` marks the session for recreation on the next speech request.
 - **Table cell description**: The ATK bridge walks the ATK object hierarchy to retrieve table caption and row heading information, prepending this contextual description to the focused cell's speech text.
 
 ---
@@ -202,7 +202,7 @@ sequenceDiagram
 
 - When the TTS service toggles from disabled to enabled, the AT-SPI2 bridge registers `Object:StateChanged` and `Document:LoadComplete` event listeners with the registry service and begins processing incoming events.
 - When the TTS service toggles from enabled to disabled, the AT-SPI2 bridge unregisters all event listeners and stops forwarding accessibility information to the TTS client.
-- If the TTS server closes while the ATK bridge is active, the `onTTSServerClosed` callback resets the session ID and clears the session creation flag. On the next event that arrives, the bridge re-establishes the connection and recreates the session.
+- If the TTS server closes while the ATK bridge is active, `onTTSServerClosed` resets the session ID and clears the session creation flag. When the existing TTS client reports `onTTSServerConnected` while processing is enabled, the flag is set again and the next processed ATK event attempts to recreate the session.
 - The ATK bridge can be runtime-disabled by setting the `DISABLE_RDKAT` environment variable. When set, the event dispatch function returns early without performing any ATK object traversal.
 
 **Context Switching Scenarios:**
@@ -357,7 +357,7 @@ sequenceDiagram
 
 **TTS State Change Notification Flow:**
 
-When the TTS service changes its enabled state, the `TTS::TTSClient` library invokes the registered `TTSSessionCallback`. In the AT-SPI2 bridge, this triggers `g_main_context_invoke` to dispatch the state change handling to the worker thread, where event listener registration or deregistration is performed.
+When the TTS service changes its enabled state, the `TTS::TTSClient` library invokes `onTTSStateChanged(bool)` on the registered `TTSConnectionCallback`. In the AT-SPI2 bridge, this triggers `g_main_context_invoke` to dispatch the state change handling to the worker thread, where event listener registration or deregistration is performed.
 
 ```mermaid
 sequenceDiagram
