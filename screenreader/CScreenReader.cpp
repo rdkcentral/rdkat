@@ -345,7 +345,7 @@ void CScreenReader::initialize()
     if(getenv("DISABLE_RDKAT"))
     {
         RDKLOG_ERROR("RDK-AT is disabled, not starting ttsclient communication");
-        return false;
+        return;
     }
     
     if (m_initialized)
