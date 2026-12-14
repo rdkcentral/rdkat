@@ -80,6 +80,12 @@ bool CTTSClientThunder::initialize()
 {
     RDKLOG_TRACE("Initializing TTS Client");
 
+    if(getenv("DISABLE_RDKAT"))
+    {
+        RDKLOG_ERROR("RDK-AT is disabled, not starting ttsclient communication");
+        return false;
+    }
+
     if (m_initialized)
     {
         return m_initialized;
