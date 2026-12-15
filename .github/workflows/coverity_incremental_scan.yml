@@ -1,0 +1,36 @@
+name: Coverity Incremental Analysis Scan
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+  workflow_dispatch:
+    inputs:
+      pullRequestNumber:
+        description: 'Coverity Run: Pull Request Number'
+        required: true
+        type: string
+
+jobs:
+  compile_check:
+    name: Compile AT-SPI2 and ATK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Display build information
+        run: |
+          echo "Starting compilation"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "Commit: ${{ github.sha }}"
+          pwd
+          ls -l
+
+      - name: native build
+        run: |
+          sh -x build_dependencies.sh
+
