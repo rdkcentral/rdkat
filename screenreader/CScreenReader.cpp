@@ -342,7 +342,12 @@ void CScreenReader::uninitializeFromWorkerThread()
 void CScreenReader::initialize()
 {
     RDKLOG_TRACE("Initializing Screen Reader");
-
+    if(getenv("DISABLE_RDKAT"))
+    {
+        RDKLOG_ERROR("RDK-AT is disabled, not starting ttsclient communication");
+        return;
+    }
+    
     if (m_initialized)
     {
         RDKLOG_WARNING("Screen reader was already initialized.");
